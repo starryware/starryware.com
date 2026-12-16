@@ -1,3 +1,31 @@
+/* Morse Micro theme (palette from morsemicro.com) */
+:root {
+  --bg: #140a26;
+  --fg: #f6edfd;
+  --muted: #b9a6d6;
+  --card: #1f1138;
+  --border: #3a2560;
+  --accent: #bc7cff;
+  --primary-bg: #731fb2;
+  --primary-fg: #ffffff;
+  --blue: #5d86ff;
+}
+body { background: linear-gradient(180deg, #1a0d33 0%, #140a26 60%); background-attachment: fixed; }
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #fafafa;
+    --fg: #18181b;
+    --muted: #52525b;
+    --card: #ffffff;
+    --border: #e8cef5;
+    --accent: #62199a;
+    --primary-bg: #62199a;
+    --primary-fg: #ffffff;
+    --blue: #3669ff;
+  }
+  body { background: #fafafa; }
+}
+
 .topnav { padding: 1rem 1.5rem; }
 .topnav a { color: var(--muted); text-decoration: none; }
 .topnav a:hover { color: var(--fg); }
@@ -22,7 +50,8 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 }
 .btn:hover:not(:disabled) { border-color: var(--accent); }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #151a33; font-weight: 600; }
+.btn.primary { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-fg); font-weight: 600; }
+.btn.primary:hover:not(:disabled) { border-color: var(--accent); }
 .btn.big { font-size: 1.25rem; padding: .8rem 2rem; }
 .btn.danger:hover { border-color: #e5484d; color: #e5484d; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
@@ -50,8 +79,8 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 .decisions { display: grid; gap: .75rem; margin-top: 2rem; }
 .decide { font-size: 1.15rem; padding: 1rem; text-align: left; display: flex; justify-content: space-between; }
 .decide.forget:hover { border-color: #8b93b8; }
-.decide.low:hover { border-color: #3e9bff; }
-.decide.high:hover { border-color: #e5484d; }
+.decide.low:hover { border-color: var(--blue); }
+.decide.high:hover { border-color: var(--accent); }
 kbd { color: var(--muted); border: 1px solid var(--border); border-radius: .3rem; padding: 0 .4rem; font-size: .85rem; }
 
 .result-group { margin-bottom: 1.5rem; }
