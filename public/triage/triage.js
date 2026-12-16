@@ -2,7 +2,7 @@
   'use strict';
   const KEY = 'starryware.triage.v1';
   const LIMIT_MS = 2 * 60 * 1000;
-  const LABELS = { high: 'Make Jira (high priority)', low: 'Make Jira (low priority)', forget: 'Forget it' };
+  const LABELS = { now: 'Do it now', jira: 'Jira issue', forget: 'Forget it' };
 
   let state = load();
   let tick = null;
@@ -13,7 +13,10 @@
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
-      if (s && Array.isArray(s.ideas)) return s;
+      if (s && Array.isArray(s.ideas)) {
+        s.ideas.forEach((i) => { if (i.decision === 'low' || i.decision === 'high') i.decision = 'jira'; });
+        return s;
+      }
     } catch (_) {}
     return { ideas: [], phase: 'edit', index: 0, startedAt: null };
   }
@@ -103,7 +106,7 @@
   }
 
   function resultsText() {
-    return ['high', 'low', 'forget'].map((k) => {
+    return ['now', 'jira', 'forget'].map((k) => {
       const items = state.ideas.filter((i) => i.decision === k);
       return `${LABELS[k]}:\n` + (items.length ? items.map((i) => `- ${i.title}`).join('\n') : '- (none)');
     }).join('\n\n');
@@ -112,7 +115,7 @@
   function renderResults() {
     const box = $('results');
     box.replaceChildren();
-    for (const k of ['high', 'low', 'forget']) {
+    for (const k of ['now', 'jira', 'forget']) {
       const group = document.createElement('div');
       group.className = 'result-group';
       const h = document.createElement('h2');
@@ -150,7 +153,7 @@
 
   document.addEventListener('keydown', (e) => {
     if (state.phase !== 'triage' || e.metaKey || e.ctrlKey || e.altKey) return;
-    const k = { 1: 'forget', 2: 'low', 3: 'high' }[e.key];
+    const k = { 1: 'forget', 2: 'jira', 3: 'now' }[e.key];
     if (k) decide(k);
   });
 
