@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Idea Triage · Starryware</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="triage.css">
+</head>
+<body>
+  <nav class="topnav"><a href="/">← Starryware</a></nav>
+
+  <main class="triage">
+    <section id="view-edit" hidden>
+      <h1>Idea Triage</h1>
+      <p class="lead">Add your ideas privately. Nothing leaves this browser.</p>
+      <form id="add-form" class="add-form">
+        <input id="add-title" type="text" placeholder="Idea title" required autocomplete="off">
+        <textarea id="add-notes" rows="2" placeholder="Notes (optional)"></textarea>
+        <button type="submit" class="btn">Add idea</button>
+      </form>
+      <ul id="idea-list" class="idea-list"></ul>
+      <p id="empty-hint" class="muted">No ideas yet.</p>
+      <div class="actions">
+        <button id="start-btn" class="btn primary" disabled>Start triage</button>
+      </div>
+    </section>
+
+    <section id="view-ready" class="center" hidden>
+      <h1>Ready to triage</h1>
+      <p class="lead"><span id="ready-count"></span> ready. Each gets <strong>2 minutes</strong>.</p>
+      <p class="muted">The list is hidden. Ideas appear one at a time.</p>
+      <div class="actions">
+        <button id="begin-btn" class="btn primary big">Begin</button>
+        <button id="back-btn" class="btn">Back to list</button>
+      </div>
+    </section>
+
+    <section id="view-triage" hidden>
+      <div class="progress"><span id="progress-text"></span><div class="bar"><div id="progress-fill"></div></div></div>
+      <div class="timer" id="timer" aria-live="off">2:00</div>
+      <h1 id="idea-title" class="idea-title"></h1>
+      <p id="idea-notes" class="idea-notes"></p>
+      <div class="decisions">
+        <button class="btn decide forget" data-decision="forget">Forget it <kbd>1</kbd></button>
+        <button class="btn decide low" data-decision="low">Make Jira (low) <kbd>2</kbd></button>
+        <button class="btn decide high" data-decision="high">Make Jira (high) <kbd>3</kbd></button>
+      </div>
+    </section>
+
+    <section id="view-done" hidden>
+      <h1>Triage complete</h1>
+      <div id="results"></div>
+      <div class="actions">
+        <button id="copy-btn" class="btn primary">Copy as text</button>
+        <button id="reset-btn" class="btn">Clear decisions &amp; edit list</button>
+        <button id="clear-btn" class="btn danger">Delete everything</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="triage.js"></script>
+</body>
+</html>
