@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commit Message Helper · Starryware</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../morse-theme.css">
+  <link rel="stylesheet" href="prcommit.css">
+</head>
+<body>
+  <nav class="topnav"><a href="/">← Starryware</a></nav>
+
+  <main class="prc">
+    <h1>Commit Message Helper</h1>
+    <p class="lead">Check and tidy a commit message before it goes in.</p>
+    <p class="format">Format: <code>&lt;JIRA-TICKET&gt; &lt;short title&gt; (pull request #&lt;id&gt;)</code></p>
+
+    <label for="msg">Commit message</label>
+    <textarea id="msg" spellcheck="true" wrap="off" rows="10" placeholder="ABC-123 Fix race in init sequence (pull request #4567)
+
+Add missing lock guard for concurrent init path.
+
+Approved-By: Linus Torvalds"></textarea>
+    <div class="meta" id="meta" aria-live="off"></div>
+
+    <div class="actions">
+      <button id="rewrap" class="btn primary" type="button">Rewrap body</button>
+      <button id="copy" class="btn" type="button">Copy to clipboard</button>
+      <button id="run" class="btn" type="button">Validate</button>
+    </div>
+
+    <section id="out" class="result" hidden aria-live="polite">
+      <h2 id="summary"></h2>
+      <ul id="checks"></ul>
+    </section>
+  </main>
+
+  <script src="prcommit.js"></script>
+</body>
+</html>

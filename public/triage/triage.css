@@ -1,31 +1,3 @@
-/* Morse Micro theme (palette from morsemicro.com) */
-:root {
-  --bg: #140a26;
-  --fg: #f6edfd;
-  --muted: #b9a6d6;
-  --card: #1f1138;
-  --border: #3a2560;
-  --accent: #bc7cff;
-  --primary-bg: #731fb2;
-  --primary-fg: #ffffff;
-  --blue: #5d86ff;
-}
-body { background: linear-gradient(180deg, #1a0d33 0%, #140a26 60%); background-attachment: fixed; }
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #fafafa;
-    --fg: #18181b;
-    --muted: #52525b;
-    --card: #ffffff;
-    --border: #e8cef5;
-    --accent: #62199a;
-    --primary-bg: #62199a;
-    --primary-fg: #ffffff;
-    --blue: #3669ff;
-  }
-  body { background: #fafafa; }
-}
-
 .topnav { padding: 1rem 1.5rem; }
 .topnav a { color: var(--muted); text-decoration: none; }
 .topnav a:hover { color: var(--fg); }
