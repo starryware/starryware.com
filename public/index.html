@@ -4,12 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Starryware</title>
+  <meta name="description" content="Small apps and helpers.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header>
+    <h1><span class="star">✦</span> Starryware</h1>
+    <p class="tagline">Small apps and helpers.</p>
+  </header>
+
   <main>
-    <h1>Starryware</h1>
-    <p>Coming soon.</p>
+    <ul class="apps">
+      <li class="card soon">
+        <h2>Idea Triage</h2>
+        <p>Sort process ideas into Forget it, Jira (low) or Jira (high) in a single sitting.</p>
+        <span class="badge">Coming soon</span>
+      </li>
+    </ul>
   </main>
+
+  <footer>&copy; <span id="year"></span> Starryware</footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 </body>
 </html>
