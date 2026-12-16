@@ -101,20 +101,33 @@
     const rewrapLines = sigIndex === -1 ? bodyLines : bodyLines.slice(0, sigIndex);
     const signatureTail = sigIndex === -1 ? [] : bodyLines.slice(sigIndex);
 
-    const paragraphs = [];
-    let current = [];
+    const LIST_ITEM = /^(\s*)([*\-•]|\d+[.)])\s+(.*)$/;
+    const blocks = [];
+    let cur = null;
+    const flush = () => { if (cur) { blocks.push(cur); cur = null; } };
     for (const line of rewrapLines) {
+      const item = LIST_ITEM.exec(line);
       if (line.trim() === '') {
-        if (current.length) { paragraphs.push(current.join(' ')); current = []; }
-        paragraphs.push('');
-      } else current.push(line.trim());
+        flush();
+        blocks.push({ type: 'blank' });
+      } else if (item) {
+        flush();
+        cur = { type: 'item', prefix: item[1] + item[2] + ' ', text: item[3].trim() };
+      } else if (cur && (cur.type === 'para' || /^\s/.test(line))) {
+        cur.text += ' ' + line.trim();
+      } else {
+        flush();
+        cur = { type: 'para', prefix: '', text: line.trim() };
+      }
     }
-    if (current.length) paragraphs.push(current.join(' '));
+    flush();
 
     const wrapped = [];
-    for (const para of paragraphs) {
-      if (para === '') wrapped.push('');
-      else wrapped.push(...wrapParagraph(para, width));
+    for (const b of blocks) {
+      if (b.type === 'blank') { wrapped.push(''); continue; }
+      const hang = ' '.repeat(b.prefix.length);
+      wrapParagraph(b.text, Math.max(width - b.prefix.length, 10))
+        .forEach((l, i) => wrapped.push((i === 0 ? b.prefix : hang) + l));
     }
     if (!signatureTail.length) while (wrapped.length && wrapped[wrapped.length - 1] === '') wrapped.pop();
 
