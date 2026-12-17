@@ -159,5 +159,8 @@
     show('edit');
   });
 
-  show(views.includes(state.phase) ? state.phase : 'edit');
+  // Always open on "Ready to triage" (or the editor if there's nothing to triage).
+  if (state.ideas.length && !pending().length) state.ideas.forEach((i) => { i.decision = null; });
+  state.startedAt = null;
+  show(state.ideas.length ? 'ready' : 'edit');
 })();
