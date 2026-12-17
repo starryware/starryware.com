@@ -17,14 +17,9 @@
   <main class="triage">
     <section id="view-edit" hidden>
       <h1>Idea Triage</h1>
-      <p class="lead">Add your ideas privately. Nothing leaves this browser.</p>
-      <form id="add-form" class="add-form">
-        <input id="add-title" type="text" placeholder="Idea title" required autocomplete="off">
-        <textarea id="add-notes" rows="2" placeholder="Notes (optional)"></textarea>
-        <button type="submit" class="btn">Add idea</button>
-      </form>
-      <ul id="idea-list" class="idea-list"></ul>
-      <p id="empty-hint" class="muted">No ideas yet.</p>
+      <p class="lead">One idea per line. Nothing leaves this browser.</p>
+      <textarea id="ideas-text" class="ideas-text" rows="12" placeholder="Paste or type your ideas, one per line" spellcheck="true"></textarea>
+      <p id="count-hint" class="muted"></p>
       <div class="actions">
         <button id="start-btn" class="btn primary" disabled>Start triage</button>
       </div>
@@ -32,7 +27,8 @@
 
     <section id="view-ready" class="center" hidden>
       <h1>Ready to triage</h1>
-      <p class="lead"><span id="ready-count"></span> ready. Each gets <strong>2 minutes</strong>.</p>
+      <p class="lead"><span id="ready-count"></span> ready. Each gets <strong id="limit-label">2:00</strong>.</p>
+      <div class="limit-row"><input id="limit-range" type="range" min="30" max="300" step="15" aria-label="Time per idea"></div>
       <p class="muted">The list is hidden. Ideas appear one at a time.</p>
       <div class="actions">
         <button id="begin-btn" class="btn primary big">Begin</button>

@@ -1,7 +1,6 @@
 (() => {
   'use strict';
   const KEY = 'starryware.triage.v1';
-  const LIMIT_MS = 2 * 60 * 1000;
   const LABELS = { now: 'Do it now', jira: 'Jira issue', forget: 'Forget it' };
 
   let state = load();
@@ -15,10 +14,11 @@
       const s = JSON.parse(localStorage.getItem(KEY));
       if (s && Array.isArray(s.ideas)) {
         s.ideas.forEach((i) => { if (i.decision === 'low' || i.decision === 'high') i.decision = 'jira'; });
+        if (!(s.limitSec >= 30 && s.limitSec <= 300)) s.limitSec = 120;
         return s;
       }
     } catch (_) {}
-    return { ideas: [], phase: 'edit', index: 0, startedAt: null };
+    return { ideas: [], phase: 'edit', index: 0, startedAt: null, limitSec: 120 };
   }
   function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -29,7 +29,11 @@
     views.forEach((v) => { $('view-' + v).hidden = v !== phase; });
     clearInterval(tick);
     if (phase === 'edit') renderList();
-    if (phase === 'ready') $('ready-count').textContent = plural(pending().length);
+    if (phase === 'ready') {
+      $('ready-count').textContent = plural(pending().length);
+      $('limit-range').value = state.limitSec;
+      showLimit();
+    }
     if (phase === 'triage') renderIdea();
     if (phase === 'done') renderResults();
   }
@@ -37,36 +41,30 @@
   const pending = () => state.ideas.filter((i) => !i.decision);
   const plural = (n) => n + (n === 1 ? ' idea' : ' ideas');
 
+  const fmt = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  function showLimit() { $('limit-label').textContent = fmt(state.limitSec); }
+
   function renderList() {
-    const ul = $('idea-list');
-    ul.replaceChildren();
-    for (const idea of state.ideas) {
-      const li = document.createElement('li');
-      const body = document.createElement('div');
-      const t = document.createElement('div');
-      t.className = 't';
-      t.textContent = idea.title;
-      body.append(t);
-      if (idea.notes) {
-        const n = document.createElement('div');
-        n.className = 'n';
-        n.textContent = idea.notes;
-        body.append(n);
-      }
-      const del = document.createElement('button');
-      del.textContent = '✕';
-      del.title = 'Delete';
-      del.addEventListener('click', () => {
-        state.ideas = state.ideas.filter((i) => i.id !== idea.id);
-        save();
-        renderList();
-      });
-      li.append(body, del);
-      ul.append(li);
-    }
-    $('empty-hint').hidden = state.ideas.length > 0;
+    $('ideas-text').value = state.ideas.map((i) => i.title).join('\n');
+    syncHints();
+  }
+  function syncHints() {
+    $('count-hint').textContent = plural(state.ideas.length);
     $('start-btn').disabled = state.ideas.length === 0;
   }
+  function applyText() {
+    const titles = $('ideas-text').value.split('\n').map((s) => s.trim()).filter(Boolean);
+    const old = new Map();
+    for (const i of state.ideas) { if (!old.has(i.title)) old.set(i.title, []); old.get(i.title).push(i); }
+    state.ideas = titles.map((title) => {
+      const prev = old.get(title);
+      return (prev && prev.shift()) || { id: uid(), title, notes: '', decision: null };
+    });
+    save();
+    syncHints();
+  }
+  $('ideas-text').addEventListener('input', applyText);
+  $('limit-range').addEventListener('input', (e) => { state.limitSec = +e.target.value; save(); showLimit(); });
 
   function currentIdea() { return pending()[0]; }
 
@@ -85,7 +83,7 @@
   }
 
   function updateTimer() {
-    const remaining = LIMIT_MS - (Date.now() - state.startedAt);
+    const remaining = state.limitSec * 1000 - (Date.now() - state.startedAt);
     const el = $('timer');
     const abs = Math.abs(remaining);
     const m = Math.floor(abs / 60000);
@@ -133,18 +131,6 @@
     }
   }
 
-  $('add-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const title = $('add-title').value.trim();
-    if (!title) return;
-    state.ideas.push({ id: uid(), title, notes: $('add-notes').value.trim(), decision: null });
-    save();
-    $('add-title').value = '';
-    $('add-notes').value = '';
-    $('add-title').focus();
-    renderList();
-  });
-
   $('start-btn').addEventListener('click', () => show('ready'));
   $('back-btn').addEventListener('click', () => show('edit'));
   $('begin-btn').addEventListener('click', () => { state.startedAt = null; show('triage'); });
@@ -169,7 +155,7 @@
   });
   $('clear-btn').addEventListener('click', () => {
     if (!confirm('Delete all ideas and results?')) return;
-    state = { ideas: [], phase: 'edit', index: 0, startedAt: null };
+    state = { ideas: [], phase: 'edit', index: 0, startedAt: null, limitSec: state.limitSec };
     show('edit');
   });
 
