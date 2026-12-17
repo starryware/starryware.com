@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const KEY = 'starryware.triage.v1';
-  const LABELS = { now: 'Do it now', jira: 'Jira issue', forget: 'Forget it' };
+  const LABELS = { now: 'Do it now', jira: 'Jira issue', forget: 'Forget it', timeout: 'Timed out' };
 
   let state = load();
   let tick = null;
@@ -91,6 +91,28 @@
     el.textContent = (remaining < 0 ? '+' : '') + `${m}:${String(s).padStart(2, '0')}`;
     el.classList.toggle('warn', remaining <= 30000 && remaining > 0);
     el.classList.toggle('over', remaining <= 0);
+    if (remaining <= 0) { failSound(); decide('timeout'); }
+  }
+
+  let audio = null;
+  function failSound() {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      const t0 = audio.currentTime;
+      [[311, 0], [233, 0.22]].forEach(([f, dt]) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f, t0 + dt);
+        o.frequency.linearRampToValueAtTime(f * 0.85, t0 + dt + 0.4);
+        g.gain.setValueAtTime(0.0001, t0 + dt);
+        g.gain.exponentialRampToValueAtTime(0.25, t0 + dt + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.45);
+        o.connect(g).connect(audio.destination);
+        o.start(t0 + dt);
+        o.stop(t0 + dt + 0.5);
+      });
+    } catch (_) {}
   }
 
   function decide(decision) {
@@ -104,7 +126,7 @@
   }
 
   function resultsText() {
-    return ['now', 'jira', 'forget'].map((k) => {
+    return ['now', 'jira', 'forget', 'timeout'].filter((k) => k !== 'timeout' || state.ideas.some((i) => i.decision === k)).map((k) => {
       const items = state.ideas.filter((i) => i.decision === k);
       return `${LABELS[k]}:\n` + (items.length ? items.map((i) => `- ${i.title}`).join('\n') : '- (none)');
     }).join('\n\n');
@@ -113,7 +135,8 @@
   function renderResults() {
     const box = $('results');
     box.replaceChildren();
-    for (const k of ['now', 'jira', 'forget']) {
+    for (const k of ['now', 'jira', 'forget', 'timeout']) {
+      if (k === 'timeout' && !state.ideas.some((i) => i.decision === k)) continue;
       const group = document.createElement('div');
       group.className = 'result-group';
       const h = document.createElement('h2');
@@ -133,7 +156,7 @@
 
   $('start-btn').addEventListener('click', () => show('ready'));
   $('back-btn').addEventListener('click', () => show('edit'));
-  $('begin-btn').addEventListener('click', () => { state.startedAt = null; show('triage'); });
+  $('begin-btn').addEventListener('click', () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (_) {} state.startedAt = null; show('triage'); });
   document.querySelectorAll('[data-decision]').forEach((b) =>
     b.addEventListener('click', () => decide(b.dataset.decision)));
 
